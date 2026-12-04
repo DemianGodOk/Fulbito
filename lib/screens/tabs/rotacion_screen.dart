@@ -65,6 +65,8 @@ class _RotacionScreenState extends State<RotacionScreen> {
               final esEl = sonElMismoJugador(nombre, actual);
               return ListTile(
                 dense: true,
+                hoverColor: Colors.transparent,
+                focusColor: Colors.transparent,
                 title: Text(
                   nombre,
                   style: TextStyle(
@@ -92,60 +94,122 @@ class _RotacionScreenState extends State<RotacionScreen> {
       BuildContext context,
       List<String> listaAlfabeticas,
       String manualActual,
+      Map<String, dynamic> conteoMap,
       ) {
+    final List<String> listaPorLavados = List.from(listaAlfabeticas)
+      ..sort((a, b) {
+        final int lavA = (conteoMap[a] is int)
+            ? conteoMap[a] as int
+            : (int.tryParse('${conteoMap[a] ?? 0}') ?? 0);
+        final int lavB = (conteoMap[b] is int)
+            ? conteoMap[b] as int
+            : (int.tryParse('${conteoMap[b] ?? 0}') ?? 0);
+        final int cmp = lavA.compareTo(lavB);
+        if (cmp != 0) return cmp;
+        return a.toLowerCase().compareTo(b.toLowerCase());
+      });
+
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
+        insetPadding: const EdgeInsets.symmetric(horizontal: 30, vertical: 24),
+        titlePadding: const EdgeInsets.fromLTRB(20, 18, 20, 6),
+        contentPadding: const EdgeInsets.fromLTRB(10, 2, 10, 14),
         title: const Text('¿A quién le toca llevarlas?'),
         content: SizedBox(
           width: double.maxFinite,
           child: ListView(
             shrinkWrap: true,
             children: [
-              ListTile(
-                dense: true,
-                leading: const Icon(Icons.autorenew, color: Colors.tealAccent),
-                title: const Text(
-                  'Automático (por rotación y asistencia)',
-                  style: TextStyle(fontWeight: FontWeight.bold, color: Colors.tealAccent),
-                ),
-                subtitle: const Text(
-                  'Calcula según orden alfabético y confirmaciones del partido',
-                  style: TextStyle(fontSize: 10, color: Colors.grey),
-                ),
-                trailing: manualActual.isEmpty
-                    ? const Icon(Icons.check, color: Colors.tealAccent)
+              Container(
+                decoration: manualActual.isEmpty
+                    ? BoxDecoration(
+                        color: Colors.tealAccent.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
+                          color: Colors.tealAccent.withValues(alpha: 0.45),
+                        ),
+                      )
                     : null,
-                onTap: () async {
-                  await FirebaseFirestore.instance
-                      .collection('config')
-                      .doc('camisetas')
-                      .update({'leTocaManual': FieldValue.delete()});
-                  if (ctx.mounted) Navigator.pop(ctx);
-                },
-              ),
-              const Divider(),
-              ...listaAlfabeticas.map((nombre) {
-                final esSeleccionado = sonElMismoJugador(nombre, manualActual);
-                return ListTile(
+                child: ListTile(
                   dense: true,
-                  title: Text(
-                    nombre,
-                    style: TextStyle(
-                      fontWeight: esSeleccionado ? FontWeight.bold : FontWeight.normal,
-                      color: esSeleccionado ? Colors.orangeAccent : Colors.white,
-                    ),
+                  hoverColor: Colors.transparent,
+                  focusColor: Colors.transparent,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+                  horizontalTitleGap: 10,
+                  minLeadingWidth: 24,
+                  leading: const Icon(Icons.autorenew, color: Colors.tealAccent),
+                  title: const Text(
+                    'Automático (por rotación y asistencia)',
+                    style: TextStyle(fontWeight: FontWeight.bold, color: Colors.tealAccent),
                   ),
-                  trailing: esSeleccionado
-                      ? const Icon(Icons.check, color: Colors.orangeAccent)
-                      : null,
+                  subtitle: const Text(
+                    'Calcula según orden alfabético y confirmaciones del partido',
+                    style: TextStyle(fontSize: 10, color: Colors.grey),
+                  ),
                   onTap: () async {
                     await FirebaseFirestore.instance
                         .collection('config')
                         .doc('camisetas')
-                        .set({'leTocaManual': nombre}, SetOptions(merge: true));
+                        .update({'leTocaManual': FieldValue.delete()});
                     if (ctx.mounted) Navigator.pop(ctx);
                   },
+                ),
+              ),
+              const Divider(height: 12),
+              ...listaPorLavados.map((nombre) {
+                final esSeleccionado = sonElMismoJugador(nombre, manualActual);
+                final int lavados = (conteoMap[nombre] is int)
+                    ? conteoMap[nombre] as int
+                    : (int.tryParse('${conteoMap[nombre] ?? 0}') ?? 0);
+                return Container(
+                  margin: const EdgeInsets.symmetric(vertical: 1.5),
+                  decoration: esSeleccionado
+                      ? BoxDecoration(
+                          color: Colors.orangeAccent.withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(
+                            color: Colors.orangeAccent.withValues(alpha: 0.5),
+                          ),
+                        )
+                      : null,
+                  child: ListTile(
+                    dense: true,
+                    hoverColor: Colors.transparent,
+                    focusColor: Colors.transparent,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 10),
+                    title: Text(
+                      nombre,
+                      style: TextStyle(
+                        fontWeight: esSeleccionado ? FontWeight.bold : FontWeight.normal,
+                        color: esSeleccionado ? Colors.orangeAccent : Colors.white,
+                      ),
+                    ),
+                    trailing: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.08),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Text(
+                        '👕 $lavados',
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: Colors.tealAccent,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    onTap: () async {
+                      await FirebaseFirestore.instance
+                          .collection('config')
+                          .doc('camisetas')
+                          .set({'leTocaManual': nombre}, SetOptions(merge: true));
+                      if (ctx.mounted) Navigator.pop(ctx);
+                    },
+                  ),
                 );
               }),
             ],
@@ -622,6 +686,7 @@ class _RotacionScreenState extends State<RotacionScreen> {
                                   context,
                                   listaCamisetasAlfabeticas,
                                   leTocaManual,
+                                  conteoMap,
                                 ),
                               ),
                             ],

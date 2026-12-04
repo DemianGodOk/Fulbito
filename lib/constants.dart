@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 
-String gAppVersion = '1.0.33';
+String gAppVersion = '1.0.34';
 const String kGitHubUser = 'DemianGodOk';
 const String kGitHubRepo = 'Fulbito';
 const String kNombreTorneo = 'Torneo Clausura 2026';

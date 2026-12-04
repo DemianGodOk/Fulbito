@@ -196,35 +196,40 @@ class _ConvocatoriaScreenState extends State<ConvocatoriaScreen> {
   Widget _buildBotonAdmin(Jugador j, String estadoActual) {
     if (!widget.esAdmin) return const SizedBox.shrink();
 
+    final ButtonStyle compactStyle = IconButton.styleFrom(
+      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      minimumSize: const Size(28, 28),
+      padding: EdgeInsets.zero,
+    );
+
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (estadoActual != 'confirmado')
+        if (estadoActual != 'confirmado') ...[
+          if (estadoActual != 'pendiente') const SizedBox(width: 6),
           IconButton(
+            style: compactStyle,
             visualDensity: VisualDensity.compact,
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(),
             icon: const Icon(Icons.check_circle, size: 19, color: Colors.greenAccent),
             tooltip: 'Confirmar a ${j.nombre}',
             onPressed: () => _cambiarEstadoJugador(j, 'confirmado'),
           ),
+        ],
         if (estadoActual != 'baja') ...[
-          const SizedBox(width: 8),
+          const SizedBox(width: 6),
           IconButton(
+            style: compactStyle,
             visualDensity: VisualDensity.compact,
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(),
             icon: const Icon(Icons.cancel, size: 19, color: Colors.redAccent),
             tooltip: 'Dar de baja a ${j.nombre}',
             onPressed: () => _cambiarEstadoJugador(j, 'baja'),
           ),
         ],
         if (estadoActual == 'pendiente' && j.telefono.trim().isNotEmpty) ...[
-          const SizedBox(width: 8),
+          const SizedBox(width: 6),
           IconButton(
+            style: compactStyle,
             visualDensity: VisualDensity.compact,
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(),
             icon: const Icon(Icons.chat_outlined, size: 19, color: Colors.green),
             tooltip: 'Avisar por WhatsApp',
             onPressed: () => _enviarWhatsApp(j.telefono, j.nombre),
@@ -423,7 +428,7 @@ class _ConvocatoriaScreenState extends State<ConvocatoriaScreen> {
         }
 
         return SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(16.0, 16.0, 16.0, 12.0),
+          padding: const EdgeInsets.fromLTRB(16.0, 8.0, 16.0, 12.0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -728,6 +733,7 @@ class _ConvocatoriaScreenState extends State<ConvocatoriaScreen> {
                       ),
                       child: ListTile(
                         dense: true,
+                        contentPadding: const EdgeInsets.only(left: 14, right: 10),
                         leading: CircleAvatar(
                           radius: 14,
                           backgroundColor: Colors.green.shade800,
@@ -799,22 +805,13 @@ class _ConvocatoriaScreenState extends State<ConvocatoriaScreen> {
                 ),
               if (enEsperaConfirmados.isNotEmpty) ...[
                 const SizedBox(height: 16),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text(
-                      'En Espera (Confirmaron)',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.orangeAccent,
-                      ),
-                    ),
-                    Text(
-                      '${enEsperaConfirmados.length}',
-                      style: const TextStyle(fontSize: 12, color: Colors.grey),
-                    ),
-                  ],
+                Text(
+                  'En Espera (Confirmaron) (${enEsperaConfirmados.length})',
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.orangeAccent,
+                  ),
                 ),
                 const SizedBox(height: 8),
                 ListView.builder(
@@ -835,6 +832,7 @@ class _ConvocatoriaScreenState extends State<ConvocatoriaScreen> {
                       ),
                       child: ListTile(
                         dense: true,
+                        contentPadding: const EdgeInsets.only(left: 14, right: 10),
                         leading: CircleAvatar(
                           radius: 14,
                           backgroundColor: Colors.orange.shade900,
@@ -929,6 +927,7 @@ class _ConvocatoriaScreenState extends State<ConvocatoriaScreen> {
                       ),
                       child: ListTile(
                         dense: true,
+                        contentPadding: const EdgeInsets.only(left: 14, right: 10),
                         leading: const Icon(Icons.person_off_outlined, color: Colors.grey, size: 18),
                         title: Row(
                           children: [
@@ -983,22 +982,13 @@ class _ConvocatoriaScreenState extends State<ConvocatoriaScreen> {
               ],
               if (pendientes.isNotEmpty) ...[
                 const SizedBox(height: 16),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text(
-                      'Sin Responder / Pendientes',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.grey,
-                      ),
-                    ),
-                    Text(
-                      '${pendientes.length}',
-                      style: const TextStyle(fontSize: 12, color: Colors.grey),
-                    ),
-                  ],
+                Text(
+                  'Sin Responder / Pendientes (${pendientes.length})',
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.grey,
+                  ),
                 ),
                 const SizedBox(height: 8),
                 ListView.builder(
@@ -1039,6 +1029,7 @@ class _ConvocatoriaScreenState extends State<ConvocatoriaScreen> {
                       color: Colors.white.withValues(alpha: 0.02),
                       child: ListTile(
                         dense: true,
+                        contentPadding: const EdgeInsets.only(left: 14, right: 10),
                         leading: Icon(
                           icono,
                           size: 18,
