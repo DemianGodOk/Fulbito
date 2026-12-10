@@ -128,10 +128,31 @@ bool sonElMismoJugador(String nombreA, String nombreB) {
   final esDemianB = b.contains('demian') || b.contains('demio');
   if (esDemianA && esDemianB) return true;
 
-  final primA = a.split(RegExp(r'\s+')).first;
-  final primB = b.split(RegExp(r'\s+')).first;
-  if (primA == b || primB == a) return true;
-  if (primA == primB && primA.length > 2 && primA != 'maxi') return true;
+  final partsA = a.split(RegExp(r'\s+'));
+  final partsB = b.split(RegExp(r'\s+'));
+
+  // Si ambos tienen más de una palabra (ej: "Lucas B" vs "Lucas G" o "Lucas Benitez")
+  if (partsA.length > 1 && partsB.length > 1) {
+    if (partsA.first == partsB.first && partsA.first.length > 2) {
+      final secA = partsA[1];
+      final secB = partsB[1];
+      if (secA == secB ||
+          (secA.length == 1 && secB.startsWith(secA)) ||
+          (secB.length == 1 && secA.startsWith(secB))) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  // Si uno es un solo nombre ("Lucas") y el otro tiene inicial ("Lucas B"), son jugadores distintos
+  if (partsA.length != partsB.length) {
+    final longer = partsA.length > partsB.length ? partsA : partsB;
+    if (longer[1].length == 1) return false;
+    if (partsA.first == partsB.first && partsA.first.length > 2 && partsA.first != 'maxi') {
+      return true;
+    }
+  }
 
   return false;
 }

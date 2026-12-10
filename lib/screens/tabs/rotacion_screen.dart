@@ -949,25 +949,16 @@ class _RotacionScreenState extends State<RotacionScreen> {
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Row(
-                        children: [
-                          Icon(Icons.swap_vert, color: Colors.orangeAccent, size: 16),
-                          SizedBox(width: 6),
-                          Text(
-                            'SUPLENTES / RESERVAS',
-                            style: TextStyle(
-                              color: Colors.orangeAccent,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 12,
-                            ),
-                          ),
-                        ],
-                      ),
+                      const Icon(Icons.swap_vert, color: Colors.orangeAccent, size: 16),
+                      const SizedBox(width: 6),
                       Text(
-                        '${widget.suplentes.length}',
-                        style: const TextStyle(color: Colors.grey, fontSize: 12),
+                        'SUPLENTES / RESERVAS (${widget.suplentes.length})',
+                        style: const TextStyle(
+                          color: Colors.orangeAccent,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 12,
+                        ),
                       ),
                     ],
                   ),

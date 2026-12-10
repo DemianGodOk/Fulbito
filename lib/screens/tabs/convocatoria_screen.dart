@@ -240,6 +240,12 @@ class _ConvocatoriaScreenState extends State<ConvocatoriaScreen> {
   }
 
   String _obtenerEstadoDeMapa(String nombre, Map<String, dynamic> asistencia) {
+    final normNombre = normalizar(nombre);
+    for (final k in asistencia.keys) {
+      if (normalizar(k) == normNombre) {
+        return asistencia[k]?.toString() ?? 'pendiente';
+      }
+    }
     for (final k in asistencia.keys) {
       if (sonElMismoJugador(k, nombre)) {
         return asistencia[k]?.toString() ?? 'pendiente';
@@ -753,9 +759,7 @@ class _ConvocatoriaScreenState extends State<ConvocatoriaScreen> {
                                 j.nombre,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontWeight: esYo ? FontWeight.bold : FontWeight.normal,
-                                ),
+                                style: const TextStyle(fontWeight: FontWeight.bold),
                               ),
                             ),
                             if (esYo) ...[
@@ -852,6 +856,7 @@ class _ConvocatoriaScreenState extends State<ConvocatoriaScreen> {
                                 j.nombre,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(fontWeight: FontWeight.bold),
                               ),
                             ),
                             if (esYo) ...[
@@ -936,9 +941,7 @@ class _ConvocatoriaScreenState extends State<ConvocatoriaScreen> {
                                 j.nombre,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontWeight: esYo ? FontWeight.bold : FontWeight.normal,
-                                ),
+                                style: const TextStyle(fontWeight: FontWeight.bold),
                               ),
                             ),
                             if (esYo) ...[
@@ -1037,7 +1040,7 @@ class _ConvocatoriaScreenState extends State<ConvocatoriaScreen> {
                         ),
                         title: Text(
                           j.nombre,
-                          style: const TextStyle(color: Colors.white70),
+                          style: const TextStyle(color: Colors.white70, fontWeight: FontWeight.bold),
                         ),
                         subtitle: Text(
                           subtitulo,
