@@ -433,6 +433,67 @@ class _ConvocatoriaScreenState extends State<ConvocatoriaScreen> {
           }
         }
 
+        if (torneoTerminado) {
+          return SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(16.0, 8.0, 16.0, 12.0),
+            child: Card(
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 28.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Text(
+                      nombreTorneo,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        color: Colors.lightBlueAccent,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    const Icon(
+                      Icons.emoji_events,
+                      color: Colors.amberAccent,
+                      size: 48,
+                    ),
+                    const SizedBox(height: 12),
+                    const Text(
+                      'Torneo Finalizado',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 20,
+                      ),
+                    ),
+                    if (campeon.isNotEmpty) ...[
+                      const SizedBox(height: 10),
+                      Text(
+                        '🏆 ${campeon.toUpperCase()} CAMPEÓN',
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          color: Colors.amberAccent,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 18,
+                          letterSpacing: 0.5,
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 14),
+                    const Text(
+                      'Esperando la configuración del próximo torneo.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: Colors.grey, fontSize: 13),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        }
+
         return SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(16.0, 8.0, 16.0, 12.0),
           child: Column(
