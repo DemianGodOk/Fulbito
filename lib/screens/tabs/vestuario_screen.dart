@@ -35,6 +35,27 @@ class _VestuarioScreenState extends State<VestuarioScreen> {
     super.dispose();
   }
 
+  bool _esMismoDia(DateTime a, DateTime b) {
+    return a.year == b.year && a.month == b.month && a.day == b.day;
+  }
+
+  String _etiquetaFechaChat(DateTime dt) {
+    final now = DateTime.now();
+    final hoy = DateTime(now.year, now.month, now.day);
+    final ayer = hoy.subtract(const Duration(days: 1));
+    final fecha = DateTime(dt.year, dt.month, dt.day);
+
+    if (fecha == hoy) return 'Hoy';
+    if (fecha == ayer) return 'Ayer';
+
+    const meses = [
+      'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
+      'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre',
+    ];
+    final base = '${dt.day} de ${meses[dt.month - 1]}';
+    return dt.year == now.year ? base : '$base de ${dt.year}';
+  }
+
   String _resolverAutorActual(Map<String, dynamic> data) {
     final String autorGuardado = (data['autor'] ?? 'Anónimo').toString();
     final String autorEmail =
@@ -234,17 +255,31 @@ class _VestuarioScreenState extends State<VestuarioScreen> {
                   final texto = data['texto'] ?? '';
                   final autor = _resolverAutorActual(data);
                   final ts = data['ts'] as Timestamp?;
+                  final DateTime? dt = ts?.toDate();
                   String hora = '';
-                  if (ts != null) {
-                    final dt = ts.toDate();
+                  if (dt != null) {
                     final h = dt.hour.toString().padLeft(2, '0');
                     final m = dt.minute.toString().padLeft(2, '0');
                     hora = '$h:$m';
                   }
 
+                  bool mostrarFecha = false;
+                  if (dt != null) {
+                    if (index == docs.length - 1) {
+                      mostrarFecha = true;
+                    } else {
+                      final prevData = docs[index + 1].data() as Map<String, dynamic>;
+                      final prevTs = prevData['ts'] as Timestamp?;
+                      final prevDt = prevTs?.toDate();
+                      if (prevDt == null || !_esMismoDia(dt, prevDt)) {
+                        mostrarFecha = true;
+                      }
+                    }
+                  }
+
                   final esMio = _esMensajeMio(data, autor);
 
-                  return Align(
+                  final burbuja = Align(
                     alignment:
                         esMio ? Alignment.centerRight : Alignment.centerLeft,
                     child: Container(
@@ -299,6 +334,33 @@ class _VestuarioScreenState extends State<VestuarioScreen> {
                         ],
                       ),
                     ),
+                  );
+
+                  if (!mostrarFecha || dt == null) return burbuja;
+
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Center(
+                        child: Container(
+                          margin: const EdgeInsets.symmetric(vertical: 8),
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.08),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text(
+                            _etiquetaFechaChat(dt),
+                            style: const TextStyle(
+                              fontSize: 11,
+                              color: Colors.white70,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ),
+                      burbuja,
+                    ],
                   );
                 },
               );

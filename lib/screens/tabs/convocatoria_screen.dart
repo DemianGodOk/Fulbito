@@ -436,8 +436,10 @@ class _ConvocatoriaScreenState extends State<ConvocatoriaScreen> {
         if (torneoTerminado) {
           return SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(16.0, 8.0, 16.0, 12.0),
-            child: Card(
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            child: SizedBox(
+              width: double.infinity,
+              child: Card(
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 28.0),
                 child: Column(
@@ -490,6 +492,7 @@ class _ConvocatoriaScreenState extends State<ConvocatoriaScreen> {
                   ],
                 ),
               ),
+            ),
             ),
           );
         }
