@@ -70,6 +70,62 @@ class _ConvocatoriaScreenState extends State<ConvocatoriaScreen> {
     }
   }
 
+  Future<void> _confirmarCancelarFecha(DateTime? fechaActual) async {
+    final DateTime base = fechaActual ?? DateTime.now();
+    final DateTime proxima = base.add(const Duration(days: 7));
+    final String nuevoDia = formatearFechaEspanol(proxima);
+
+    final bool? confirmar = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('¿Cancelar esta fecha?'),
+        content: Text(
+          'El partido pasará automáticamente al $nuevoDia y se reiniciará la lista de asistencia.\n\nLa rotación y las camisetas no se verán afectadas.',
+          style: const TextStyle(fontSize: 13),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Volver', style: TextStyle(color: Colors.grey)),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: Colors.redAccent),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Sí, cancelar fecha'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmar != true) return;
+
+    try {
+      await _db.collection('partidos').doc('actual').set({
+        'dia': nuevoDia,
+        'fechaMillis': proxima.millisecondsSinceEpoch,
+        'asistencia': <String, dynamic>{},
+      }, SetOptions(merge: true));
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Fecha cancelada. Próximo partido: $nuevoDia'),
+            backgroundColor: Colors.orangeAccent,
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error al cancelar la fecha: $e'),
+            backgroundColor: Colors.redAccent,
+          ),
+        );
+      }
+    }
+  }
+
   Future<void> _verificarAvisoCamisetas(String nombreJugador, String nuevoEstado) async {
     try {
       final docCamisetas = await _db.collection('config').doc('camisetas').get();
@@ -523,14 +579,20 @@ class _ConvocatoriaScreenState extends State<ConvocatoriaScreen> {
                               ),
                             ),
                           ),
-                          if (torneoTerminado && campeon.isNotEmpty)
-                            Text(
-                              '🏆 ${campeon.toUpperCase()} CAMPEÓN',
-                              style: const TextStyle(
-                                color: Colors.amberAccent,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 16,
-                                letterSpacing: 0.5,
+                          if (widget.esAdmin)
+                            InkWell(
+                              borderRadius: BorderRadius.circular(6),
+                              onTap: () => _confirmarCancelarFecha(dtPartidoNorm),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                                child: Text(
+                                  'Cancelar fecha',
+                                  style: TextStyle(
+                                    color: Colors.redAccent.withValues(alpha: 0.75),
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
                               ),
                             ),
                         ],
